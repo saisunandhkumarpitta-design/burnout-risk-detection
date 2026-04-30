@@ -1,0 +1,19 @@
+{
+  "name": "burnout-risk-tracker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "server": "python main.py",
+    "vite": "vite",
+    "dev": "concurrently \"npm run server\" \"npm run vite\"",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+  }
+}

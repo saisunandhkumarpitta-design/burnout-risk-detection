@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burnout Risk Detection Dashboard | Antigravity AI</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <h1>SENTINEL<span>.AI</span> <span id="overrideBadge" class="badge-manual">MANUAL MODE</span> <span id="simulationBadge" class="badge-simulation">LIVE SIMULATION MODE ACTIVE</span></h1>
+                <p style="color: var(--text-muted); font-size: 0.8rem;">Task-Level Burnout Detection</p>
+            </div>
+            <div class="nav-controls" style="display: flex; gap: 1rem; background: var(--card-bg); padding: 0.25rem; border-radius: 12px; border: 1px solid var(--glass-border);">
+                <button id="btnIndividual" class="view-btn active">Individual</button>
+                <button id="btnTeam" class="view-btn">Team Admin</button>
+                <div id="syncIndicator" class="sync-dot" style="margin-left: 0.5rem;" title="Live Sync Status"></div>
+                <button id="btnThemeToggle" class="view-btn">🌙 Dark</button>
+                <button id="btnSettings" class="view-btn">⚙️ Settings</button>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <button id="btnSignUp" style="padding: 0.5rem 1.25rem; border-radius: 8px; border: none; background: var(--accent-primary); color: #fff; font-weight: 600; cursor: pointer; transition: all 0.3s;">Registration</button>
+                <div class="user-badge">
+                    <div class="avatar"></div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem;">Sarah Jenkins</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Senior Software Engineer</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Current Risk Score -->
+            <div class="card risk-card">
+                <div class="card-title">
+                    Burnout Risk Index
+                    <span class="info-icon">ⓘ</span>
+                </div>
+                <div class="score-display">
+                    <div id="riskScoreValue" class="score-value score-med">68</div>
+                    <span id="riskScoreLabel" class="score-label" style="color: var(--warning)">MODERATE RISK</span>
+                </div>
+                <p id="riskTrendDesc" style="text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-top: 1rem;">
+                    Analyzing behavioral signals...
+                </p>
+            </div>
+
+            <!-- Risk Trend -->
+            <div class="card trend-card">
+                <div class="card-title">Risk Trajectory (30 Days)</div>
+                <div style="height: 200px; position: relative; width: 100%;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Context Switching -->
+            <div class="card metric-card">
+                <div class="card-title">Context Switches</div>
+                <div style="font-size: 2rem; font-weight: 700;"><span id="valContextSwitches">0.0</span><span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400;"> /hr</span></div>
+                <p id="subContextSwitches" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Calculating...</p>
+            </div>
+
+            <!-- Focus Time -->
+            <div class="card metric-card">
+                <div class="card-title">Focus Time</div>
+                <div style="font-size: 2rem; font-weight: 700;"><span id="valFocusTime">0.0</span><span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400;"> hrs</span></div>
+                <p id="subFocusTime" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Tracking session...</p>
+            </div>
+
+            <!-- Hyper-Responsiveness -->
+            <div class="card metric-card">
+                <div class="card-title">Response Latency</div>
+                <div style="font-size: 2rem; font-weight: 700;"><span id="valLatency">0.0</span><span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400;"> mins</span></div>
+                <p id="subLatency" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Measuring delay...</p>
+            </div>
+
+            <!-- Meeting Density -->
+            <div class="card metric-card">
+                <div class="card-title">Meeting Load</div>
+                <div style="font-size: 2rem; font-weight: 700;"><span id="valMeetingLoad">0</span><span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400;">%</span></div>
+                <p id="subMeetingLoad" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">Aggregating calendar...</p>
+            </div>
+
+            <!-- Energy/Intensity Heatmap -->
+            <div class="card heatmap-card">
+                <div class="card-title">Intensity Distribution (Last 7 Days)</div>
+                <div id="heatmapContainer"></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.7rem; color: var(--text-muted);">
+                    <span>12 AM</span>
+                    <span>12 PM</span>
+                    <span>11 PM</span>
+                </div>
+            </div>
+
+            <!-- Alerts & Recommendations -->
+            <div class="card alert-card">
+                <div class="card-title">Predictive Alerts</div>
+                <div id="alertsContainer" class="alerts-container">
+                    <div class="alert-item info">
+                        <h4>Analyzing Data...</h4>
+                        <p>Our AI is scanning your recent activity patterns.</p>
+                    </div>
+                </div>
+
+                <!-- Simulation Panel -->
+                <div class="simulator-panel" style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+                    <div class="card-title" style="display: flex; align-items: center; justify-content: space-between;">
+                        Live Simulator
+                        <span id="streamingIndicator" style="display: none; font-size: 0.65rem; color: var(--accent-primary); font-weight: 800; letter-spacing: 0.05em;">
+                            ● STREAMING ACTIVE
+                        </span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <button id="btnInjectTaskSwitch" class="view-btn" style="width: 100%; border: 1px solid var(--accent-primary);">Inject Task Switch</button>
+                        <button id="btnInjectLateNight" class="view-btn" style="width: 100%; border: 1px solid var(--danger);">Inject Late Night Work</button>
+                    </div>
+
+                    <!-- New Live Stream Console -->
+                    <div class="live-stream-container" style="margin-top: 1rem;">
+                        <div id="liveStreamConsole" class="stream-console"></div>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                            <button id="btnStopStream" class="btn-secondary-outline" style="flex: 1; font-size: 0.7rem; padding: 0.4rem;">Stop Streaming</button>
+                            <button id="btnClearStream" class="btn-secondary-outline" style="flex: 1; font-size: 0.7rem; padding: 0.4rem;">Clear Console</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h3>Create Account</h3>
+                <button id="closeRegistration" class="close-btn">&times;</button>
+            </div>
+            <form id="registrationForm" class="settings-form">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="view-btn active" style="margin-top: 1rem; width: 100%;">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Account Settings</h3>
+                <button id="closeSettings" class="close-btn">&times;</button>
+            </div>
+            
+            <form id="settingsForm">
+                <!-- Section 1: Account -->
+                <div class="settings-section">
+                    <div class="settings-title">👤 Account Security</div>
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="emailSetting" value="sarah.jenkins@company.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="passwordSetting" placeholder="••••••••">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Developer Override -->
+                <div class="settings-section">
+                    <div class="settings-title">
+                        <span>⚠️ Developer Override</span>
+                        <input type="checkbox" id="chkOverrideMode" style="margin-left: auto; cursor: pointer; width: 1.2rem; height: 1.2rem;">
+                    </div>
+                    <div id="overrideInputsContainer" class="settings-grid" style="opacity: 0.5; pointer-events: none; transition: opacity 0.3s;">
+                        <div class="form-group">
+                            <label>Context Switches</label>
+                            <input type="number" id="overCS" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Focus Time (hrs)</label>
+                            <input type="number" id="overFT" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Latency (mins)</label>
+                            <input type="number" id="overLAT" step="0.1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Meeting Load (%)</label>
+                            <input type="number" id="overML" step="1" min="0" max="100" value="0">
+                        </div>
+                    </div>
+                    <button type="button" id="btnApplyOverride" class="btn-secondary-outline" style="width: 100%; margin-top: 1rem; display: none;">Update Manual Metrics</button>
+                </div>
+
+                <!-- Section 3: Simulation -->
+                <div class="settings-section">
+                    <div class="settings-title">
+                        <span>🚀 Stress Simulation</span>
+                        <input type="checkbox" id="chkSimulationMode" style="margin-left: auto; cursor: pointer; width: 1.2rem; height: 1.2rem;">
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -0.5rem; line-height: 1.4;">
+                        Enables a high-fidelity 24/7 stress test simulation (24h switches, 100% meeting load, critical risk).
+                    </p>
+                </div>
+                
+                <button type="submit" class="view-btn active" style="width: 100%; height: 48px; font-size: 1rem; margin-top: 0.5rem; border: none; cursor: pointer;">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
